@@ -43,6 +43,7 @@ export function expectedRuntime(
   const words = {
     TOKEN: padHex(token, { size: 32 }),
     ORACLE: padHex(oracle, { size: 32 }),
+    CHAIN_ID: toHex(BigInt(chainId), { size: 32 }),
     _cachedDomainSeparator: domainHash(escrow, chainId),
     _cachedChainId: toHex(BigInt(chainId), { size: 32 }),
     _cachedThis: padHex(escrow, { size: 32 }),

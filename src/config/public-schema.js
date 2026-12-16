@@ -45,17 +45,22 @@ export function readPublicConfig(environment) {
     winnerShare: integer("NEXT_PUBLIC_BLUEKING_WINNER_SHARE_PERCENT"),
   };
   // Keep the existing deployed contract and leaderboard invariants.
+
   if (
     config.mainnet.chainId !== 8453 ||
     config.testnet.chainId !== 84532 ||
     config.feeBps !== 500 ||
-    config.feeRecipient.toLowerCase() !== "0xdca349acb71144b738ff6f72c998bc461e5277b3" ||
+    config.feeRecipient.toLowerCase() !==
+      "0xf29fec963c4f7e0f5b2c8defa90bea3bae983d93" ||
     JSON.stringify(config.entryAmounts) !== "[1,5,10,100]" ||
     config.joinWindow > 1800 ||
     config.pointsPerFeeUSDC !== 100 ||
     config.winnerShare !== 80
   ) {
-    throw new Error("Configuration must match deployed escrow constants and existing leaderboard rules.");
+    throw new Error(
+      "Configuration must match deployed escrow constants and existing leaderboard rules."
+    );
   }
+
   return config;
 }
