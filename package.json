@@ -1,0 +1,46 @@
+{
+  "name": "blueking-nextjs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "build:site": "vite build --config vite.config.sites.js",
+    "lint": "eslint .",
+    "test": "node --env-file=.env.example --env-file-if-exists=.env --test tests.mjs config-tests.mjs mainnet-approval-tests.mjs mainnet-runtime-tests.mjs && node --env-file=.env.example --env-file-if-exists=.env ui-tests.mjs",
+    "integration:test": "node --env-file=.env.example --env-file-if-exists=.env integration.mjs",
+    "contract:compile": "node scripts/compile-contracts.mjs && node scripts/compile-mainnet-reference.mjs",
+    "contract:test": "node --test contract-tests.mjs",
+    "oracle:generate": "node scripts/generate-oracle.mjs",
+    "payment:test": "node --env-file=.env.example --env-file-if-exists=.env payment-integration.mjs",
+    "mainnet:test": "node --env-file=.env.example --env-file-if-exists=.env mainnet-integration.mjs"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.4.0",
+    "next": "16.3.4",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "viem": "2.58.13",
+    "@openzeppelin/contracts-mainnet": "npm:@openzeppelin/contracts@5.5.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "1.37.1",
+    "@vitejs/plugin-react": "6.0.2",
+    "@vitejs/plugin-rsc": "0.5.26",
+    "esbuild": "0.28.2",
+    "eslint": "9.39.4",
+    "eslint-config-next": "16.3.4",
+    "ganache": "7.9.2",
+    "react-server-dom-webpack": "19.2.6",
+    "solc": "0.8.30",
+    "typescript": "5.9.3",
+    "vinext": "1.0.0-beta.5",
+    "vite": "8.0.13",
+    "wrangler": "4.92.0"
+  },
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

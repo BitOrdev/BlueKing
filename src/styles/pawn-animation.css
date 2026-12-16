@@ -1,0 +1,245 @@
+/* Capture sequence and individual pawn completion */
+.pawn.in-motion {
+  transition: none;
+  will-change: left, top, transform, width, height;
+}
+.pawn.captured-motion {
+  z-index: 15;
+  filter: drop-shadow(0 5px 6px #14294b38);
+}
+.pawn-fx {
+  position: absolute;
+  translate: -50% -50%;
+  pointer-events: none;
+  z-index: 16;
+  opacity: 0;
+}
+.capture-impact {
+  width: 9%;
+  aspect-ratio: 1;
+  animation: capture-impact 440ms var(--fx-delay) ease-out both;
+}
+.capture-impact::before {
+  content: "";
+  position: absolute;
+  inset: 15%;
+  border: 2px solid var(--color);
+  border-radius: 50%;
+  background: #ffffff35;
+  animation: capture-ring 440ms var(--fx-delay) ease-out both;
+}
+.capture-impact i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10%;
+  height: 23%;
+  border-radius: 4px;
+  background: var(--color);
+  transform-origin: center 0;
+  animation: capture-spark 440ms var(--fx-delay) ease-out both;
+}
+.capture-trail {
+  width: 2%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color);
+  filter: blur(0.6px);
+  animation: capture-trail 310ms var(--fx-delay) ease-out both;
+  z-index: 10;
+}
+.yard-return {
+  width: 10%;
+  aspect-ratio: 1;
+  border: 2px solid var(--color);
+  border-radius: 50%;
+  box-shadow: 0 0 7px var(--color);
+  animation: yard-return 390ms var(--fx-delay) ease-out both;
+  z-index: 3;
+}
+@keyframes capture-impact {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  76% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes capture-ring {
+  from {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+@keyframes capture-spark {
+  0% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(0) scale(0.5);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(-185%) scale(0.45);
+  }
+}
+@keyframes capture-trail {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  16% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.12);
+  }
+}
+@keyframes yard-return {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  20% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+.pawn-home-celebration {
+  width: 15%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  animation: home-fx 830ms var(--fx-delay) ease-out both;
+}
+.home-halo {
+  position: absolute;
+  inset: 25%;
+  border: 2px solid #fff6b0;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #e9ac1f,
+    0 0 13px #ffca40;
+  background: #ffd86325;
+  animation: home-halo 690ms var(--fx-delay) cubic-bezier(0.16, 0.8, 0.25, 1)
+    both;
+}
+.home-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 19%;
+  height: 19%;
+  font-size: clamp(10px, 2vw, 17px);
+  font-style: normal;
+  line-height: 1;
+  color: #fff7c2;
+  text-shadow:
+    0 0 3px #a76412,
+    0 0 6px #ffce42;
+  animation: home-spark 700ms var(--fx-delay) ease-out both;
+}
+.pawn-home-label {
+  position: absolute;
+  left: 50%;
+  top: 9%;
+  translate: -50% -50%;
+  font-size: clamp(8px, 1.55vw, 12px);
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  line-height: 1;
+  background: #fff9e8;
+  color: #76510a;
+  border: 1px solid #f1d38a;
+  border-radius: 6px;
+  padding: 4px 5px;
+  box-shadow: 0 3px 9px #774c2022;
+  animation: home-label 810ms var(--fx-delay) ease-out both;
+  white-space: nowrap;
+}
+@keyframes home-fx {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes home-halo {
+  0% {
+    opacity: 0;
+    scale: 0.65;
+  }
+  18% {
+    opacity: 1;
+    scale: 1.12;
+  }
+  55% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    scale: 2.25;
+  }
+}
+@keyframes home-spark {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--angle)) translateX(4px)
+      scale(0.4);
+  }
+  18% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(var(--angle)) translateX(170%)
+      scale(0.5);
+  }
+}
+@keyframes home-label {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(0) scale(1.08);
+  }
+  42% {
+    opacity: 1;
+    transform: translateY(-5px) scale(1);
+  }
+  74% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-15px) scale(0.92);
+  }
+}

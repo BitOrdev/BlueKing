@@ -1,0 +1,15 @@
+dist/
+node_modules/
+.wrangler/
+.env*
+
+!.env.example
+base-sepolia-deployment.json
+.next/
+.data/
+generated/
+src/generated/
+public/app.js
+
+# Next.js and the hosted adapter generate the framework declaration locally.
+next-env.d.ts

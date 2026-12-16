@@ -1,0 +1,156 @@
+/* Settlement dialog: same verified payout information for either match result. */
+.settlement-dialog {
+  max-width: 430px;
+  border: 1px solid #dce5f4;
+  overflow: auto;
+  max-height: calc(100dvh - 32px);
+}
+.settlement-inner {
+  padding: 28px;
+  position: relative;
+  background: #fff;
+}
+.settlement-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  background: #e9f0ff;
+  color: #0052ff;
+  font-size: 24px;
+  font-weight: 850;
+  margin-bottom: 15px;
+}
+.settlement-inner h2 {
+  margin: 0 30px 10px 0;
+  font-size: 25px;
+  letter-spacing: -0.6px;
+  line-height: 1.2;
+}
+.settlement-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+  background: #fff4d7;
+  color: #805906;
+  border: 1px solid #f0ddad;
+}
+.settlement-status[data-state="settled"] {
+  background: #e7f8ed;
+  border-color: #bcebd0;
+  color: #097342;
+}
+.settlement-status[data-state="refundable"] {
+  background: #eef2f8;
+  border-color: #dce4ef;
+  color: #4d5d76;
+}
+.settlement-inner > p {
+  margin: 10px 0 15px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.settlement-summary {
+  border: 1px solid #dce5f4;
+  border-radius: 12px;
+  padding: 4px 14px;
+  background: #f8faff;
+}
+.settlement-summary > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid #e1e8f2;
+  font-size: 14px;
+  color: #526481;
+}
+.settlement-summary > div:last-child {
+  border-bottom: 0;
+}
+.settlement-summary > div b,
+.settlement-summary strong {
+  color: var(--ink);
+  font-weight: 800;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.settlement-winner > div {
+  text-align: right;
+  min-width: 0;
+}
+.settlement-winner strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 190px;
+}
+.settlement-winner small {
+  display: block;
+  font-size: 12px;
+  margin-top: 3px;
+  color: #687a92;
+}
+.settlement-inner .settlement-meta {
+  font-size: 12px;
+  color: #465d80;
+  margin: 13px 0;
+}
+.settlement-link {
+  text-align: center;
+  padding: 8px 0;
+}
+#settlementNotice:empty {
+  display: none;
+}
+#settlementNotice .inline-alert {
+  margin: 0 0 12px;
+}
+.result-actions [hidden],
+.settlement-inner [hidden] {
+  display: none !important;
+}
+@media (max-width: 420px) {
+  .settlement-inner {
+    padding: 23px 19px;
+  }
+  .settlement-inner h2 {
+    font-size: 23px;
+  }
+  .settlement-summary > div {
+    font-size: 13px;
+  }
+  .settlement-winner strong {
+    max-width: 142px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pawn-fx {
+    display: none !important;
+  }
+}
+
+.result-inner .settlement-return-note {
+  margin: 0 0 14px;
+  padding: 9px 11px;
+  border: 1px solid #c4ebd4;
+  border-radius: 9px;
+  background: #edf9f1;
+  color: #087743;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 750;
+}
+.result-inner .settlement-return-note[data-state="pending"] {
+  background: #fff7e4;
+  border-color: #f0ddad;
+  color: #805906;
+}
+.settlement-return-note[hidden] {
+  display: none !important;
+}

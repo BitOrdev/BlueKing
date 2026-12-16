@@ -1,0 +1,46 @@
+/* Real Base mark and BlueKing artwork, not font glyph approximations. */
+.network-mode-icon img,
+.network-option-icon img {
+  display: block;
+  object-fit: contain;
+  width: 66%;
+  height: 66%;
+}
+.network-switch-trigger[data-selected-mode="free"] .network-mode-icon img,
+.network-option-icon.free-icon img {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+}
+.network-option-icon.testnet-icon,
+.network-switch-trigger[data-selected-mode="testnet"] .network-mode-icon {
+  background: #eee9fb;
+}
+.network-switch-trigger[data-wallet-mismatch="true"] {
+  border-color: #e6bc70;
+  background: #fff9ee;
+}
+.network-switch-trigger[aria-busy="true"] {
+  opacity: 0.75;
+  cursor: wait;
+}
+.wallet .wallet-brand-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  object-fit: contain;
+}
+.wallet .wallet-brand-icon[hidden] {
+  display: none !important;
+}
+.testnet-network-note {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+}
+.testnet-network-note img {
+  width: 12px;
+  height: 12px;
+  object-fit: contain;
+  flex: none;
+}

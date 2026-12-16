@@ -1,0 +1,57 @@
+/* Explicit mode identity: unavailable Mainnet is selectable for its status, never playable. */
+
+.mainnet-preview {
+  border: 1px solid #e3e8f1;
+  background: #f7f9fc;
+  border-radius: 11px;
+  padding: 12px;
+  margin-top: 13px;
+}
+.mainnet-preview[hidden] {
+  display: none !important;
+}
+.mainnet-preview-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #44536e;
+  font-size: 14px;
+}
+.mainnet-lock {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: #e7ecf4;
+  color: #526481;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+.mainnet-preview p {
+  margin: 8px 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.mainnet-preview .text-btn {
+  padding: 6px 0;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 750;
+}
+.free-pill[data-mode-status="testnet"] {
+  background: #f0ebff;
+  color: #6644ad;
+  border-color: #e1d7f8;
+}
+.free-pill[data-mode-status="testnet"] .dot {
+  background: #8264d2;
+}
+.free-pill[data-mode-status="mainnet"] {
+  background: #edf1f7;
+  color: #526481;
+  border-color: #dce4ef;
+}
+.free-pill[data-mode-status="mainnet"] .dot {
+  background: #8895a9;
+}

@@ -1,0 +1,64 @@
+/* Funding exit controls */
+.gate-secondary {
+  margin-top: 7px;
+}
+.gate-leave {
+  display: block;
+  color: #a43c4a;
+  font-weight: 750;
+  font-size: 13px;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  padding: 9px 6px 2px;
+  width: 100%;
+  text-align: center;
+  cursor: pointer;
+}
+.gate-leave:hover {
+  color: #772030;
+  background: #fff2f3;
+}
+.gate-leave:focus-visible,
+.gate-refresh:focus-visible {
+  outline: 2px solid #0052ff;
+  outline-offset: 2px;
+}
+.gate-leave:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+.gate-panel [hidden],
+.payment-card [hidden] {
+  display: none !important;
+}
+@media (max-width: 650px) {
+  .gate-leave {
+    font-size: 12px;
+    padding-top: 6px;
+  }
+  .gate-secondary {
+    margin-top: 5px;
+  }
+  .gate-panel {
+    margin: auto 0;
+  }
+}
+
+.rank-table {
+  min-width: 610px;
+}
+.rank-volume {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #52647e;
+}
+.rank-table-wrap {
+  overflow-x: auto;
+}
+.ranked-entry {
+  flex-wrap: wrap;
+}
+.rank-rule {
+  white-space: nowrap;
+}
