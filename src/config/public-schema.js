@@ -43,6 +43,7 @@ export function readPublicConfig(environment) {
     confirmations: integer("NEXT_PUBLIC_BLUEKING_CONFIRMATIONS"),
     pointsPerFeeUSDC: integer("NEXT_PUBLIC_BLUEKING_POINTS_PER_FEE_USDC"),
     winnerShare: integer("NEXT_PUBLIC_BLUEKING_WINNER_SHARE_PERCENT"),
+    builderCode: environment.NEXT_PUBLIC_BLUEKING_BUILDER_CODE?.trim() || "",
   };
   // Keep the existing deployed contract and leaderboard invariants.
 

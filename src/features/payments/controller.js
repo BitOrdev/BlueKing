@@ -83,6 +83,7 @@ import {
   getAddress,
 } from "viem";
 import { base, baseSepolia } from "viem/chains";
+import { Attribution } from "ox/erc8021";
 import { verifyRuntimeCode } from "../../domain/payments/mainnet-verification.js";
 import {
   bindMainnetApprovalProof,
@@ -637,6 +638,9 @@ async function paymentAction(action) {
       ) throw Error("The match changed while checking the escrow. No payment will be sent.");
     }
     await verifyEscrowWallet(reader, p);
+
+    const dataSuffix = PUBLIC_CONFIG.builderCode ? Attribution.toDataSuffix({  codes: [PUBLIC_CONFIG.builderCode], }) : undefined;
+
     const send = async (address, abi, functionName, args) => {
       const { request: tx } = await reader.simulateContract({
         account,
@@ -644,6 +648,7 @@ async function paymentAction(action) {
         abi,
         functionName,
         args,
+        dataSuffix,
       });
       // Verify network again immediately before each wallet prompt.
       if (
@@ -666,7 +671,10 @@ async function paymentAction(action) {
             ? "Confirm deposit in wallet"
             : "Confirm in wallet";
       render();
-      const hash = await writer.writeContract(tx);
+      const hash = await writer.writeContract({
+        ...tx,
+        dataSuffix,
+      });
       sessionState.paymentStep =
         functionName === "approve"
           ? "Confirming token approval…"

@@ -11,7 +11,7 @@ test("native Next public config uses explicit NEXT_PUBLIC_ references with no cu
   const source = readFileSync("src/config/public.js", "utf8");
   const example = readFileSync(".env.example", "utf8");
   const publicNames = Array.from(example.matchAll(/^(NEXT_PUBLIC_BLUEKING_[A-Z_]+)=/gm), (match) => match[1]);
-  assert.equal(publicNames.length, 17);
+  assert.equal(publicNames.length, 18);
   for (const key of publicNames) {
     assert.ok(source.includes(`process.env.${key}`), key);
   }
