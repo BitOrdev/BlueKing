@@ -32,6 +32,10 @@ import {
   routerDeadlineAllowed,
   REVIEW_WINDOW_MS,
 } from "../../domain/swap/policy.js";
+import {
+  withSwapBuilderCode,
+  swapGasEstimateRequest,
+} from "../../domain/swap/attribution.js";
 
 const $ = (id) => document.getElementById(id);
 const abi = parseAbi([
@@ -519,13 +523,15 @@ function validatePrepared(result, amount, address, selectedDirection) {
 async function checkCost(reader, tx, apiFee) {
   if ((await reader.getChainId()) !== SWAP_CHAIN_ID)
     throw new Error("Incorrect Base RPC network.");
+  // Estimate the exact bytes that Viem will submit, including the builder suffix.
   // RPC gas estimation also fails when the swap would currently revert.
+  const estimateRequest = swapGasEstimateRequest(tx);
   const [gas, fees, balance] = await Promise.all([
-    reader.estimateGas(tx),
+    reader.estimateGas(estimateRequest),
     reader.estimateFeesPerGas(),
     reader.getBalance({ address: tx.account }),
   ]);
-  const l1 = await reader.estimateL1Fee({ ...tx, gas, ...fees });
+  const l1 = await reader.estimateL1Fee({ ...estimateRequest, gas, ...fees });
   const total = gas * fees.maxFeePerGas + l1;
   const estimatedFee = total > apiFee ? total : apiFee;
   if (balance <= tx.value + estimatedFee)
@@ -614,7 +620,10 @@ async function prepareSwap() {
       ticket: selected.ticket,
       ...(signature ? { signature } : {}),
     });
-    const tx = validatePrepared(result, amount, address, selectedDirection);
+    const tx = withSwapBuilderCode(
+      validatePrepared(result, amount, address, selectedDirection),
+      PUBLIC_CONFIG.builderCode
+    );
     const estimatedFee = await checkCost(
       readerForBase(),
       tx,
@@ -819,16 +828,19 @@ async function approveUsdc() {
       await refreshBalances();
       return;
     }
-    const tx = {
-      account: address,
-      to: BASE_USDC,
-      value: 0n,
-      data: encodeFunctionData({
-        abi,
-        functionName: "approve",
-        args: [PERMIT2, amount],
-      }),
-    };
+    const tx = withSwapBuilderCode(
+      {
+        account: address,
+        to: BASE_USDC,
+        value: 0n,
+        data: encodeFunctionData({
+          abi,
+          functionName: "approve",
+          args: [PERMIT2, amount],
+        }),
+      },
+      PUBLIC_CONFIG.builderCode
+    );
     const fee = await checkCost(reader, tx, 0n);
     notice(
       "Approve exactly " +
