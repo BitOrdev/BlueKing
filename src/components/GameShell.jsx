@@ -1,4 +1,5 @@
 import Header from "./layout/Header";
+import SwapModal from "./swap/SwapModal";
 import Footer from "./layout/Footer";
 import PlayView from "./game/PlayView";
 import Leaderboard from "./leaderboard/Leaderboard";
@@ -20,6 +21,7 @@ export default function GameShell() {
       </main>
       <Toast />
       <Modal />
+      <SwapModal />
       <ResultDialog />
       <SettlementDialog />
     </>

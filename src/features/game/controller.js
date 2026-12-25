@@ -1,4 +1,5 @@
 import { sessionState } from "./state.js";
+import { initSwapUI, renderSwapButton } from "../swap/controller.js";
 import {
   initPaymentUI,
   loadPaymentConfig,
@@ -116,7 +117,7 @@ function sanitizeClient(s) {
     .slice(0, 22);
 }
 $("nickname").addEventListener("change", () =>
-  save("ludo-name", sanitizeClient($("nickname").value)),
+  save("ludo-name", sanitizeClient($("nickname").value))
 );
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -160,7 +161,7 @@ function toast(text, type = "info") {
         { opacity: 0, transform: "translateY(-12px) scale(.98)" },
         { opacity: 1, transform: "translateY(0) scale(1)" },
       ],
-      { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" },
+      { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" }
     );
   clearTimeout(toastTimeout);
   toastTimeout = setTimeout(dismissToast, type === "error" ? 8500 : 5000);
@@ -183,7 +184,7 @@ $("modal").addEventListener("click", (e) => {
   if (e.target === $("modal")) $("modal").close();
 });
 function myIndex() {
-  return sessionState.local ? 0 : (sessionState.room?.me ?? -1);
+  return sessionState.local ? 0 : sessionState.room?.me ?? -1;
 }
 function ownTurn() {
   return (
@@ -194,8 +195,9 @@ function ownTurn() {
     !activePlayer(sessionState.game).forfeit
   );
 }
-function isActive() {
+function isActive(ignoreSwap = false) {
   return (
+    (!ignoreSwap && sessionState.swapBusy) ||
     sessionState.networkSwitchBusy ||
     sessionState.paymentBusy ||
     sessionState.fundingCheckBusy ||
@@ -233,7 +235,7 @@ $("navHistory").onclick = () => {
       const t = el("div");
       t.append(
         el("b", "", h.result),
-        el("small", "", h.mode + " · " + h.size + " players"),
+        el("small", "", h.mode + " · " + h.size + " players")
       );
       r.append(t, el("span", "", h.date));
       a.append(r);
@@ -249,7 +251,7 @@ function setSize(n) {
   document
     .querySelectorAll("[data-size]")
     .forEach((b) =>
-      b.classList.toggle("selected", Number(b.dataset.size) === n),
+      b.classList.toggle("selected", Number(b.dataset.size) === n)
     );
   updatePrize();
   render();
@@ -297,8 +299,8 @@ async function requestModeNetwork(value) {
           (step === "add" ? "Add " : "Switch to ") +
             chain.chainName +
             " in your wallet.",
-          "info",
-        ),
+          "info"
+        )
     );
     if (sessionState.provider !== activeProvider || !sessionState.wallet)
       throw Error("Wallet disconnected while switching networks.");
@@ -307,14 +309,14 @@ async function requestModeNetwork(value) {
       (result.changed ? "Switched to " : "Wallet already on ") +
         target.chainName +
         ".",
-      "success",
+      "success"
     );
     return true;
   } catch (e) {
     if (sessionState.provider === activeProvider)
       try {
         sessionState.walletChain = canonicalChainId(
-          await activeProvider.request({ method: "eth_chainId" }),
+          await activeProvider.request({ method: "eth_chainId" })
         );
       } catch {
         sessionState.walletChain = null;
@@ -366,13 +368,11 @@ function openNetworkMenu(focusAt = "selected") {
     focusAt === "first"
       ? 0
       : focusAt === "last"
-        ? networkOptions.length - 1
-        : Math.max(
-            0,
-            networkOptions.findIndex(
-              (b) => b.dataset.mode === sessionState.mode,
-            ),
-          );
+      ? networkOptions.length - 1
+      : Math.max(
+          0,
+          networkOptions.findIndex((b) => b.dataset.mode === sessionState.mode)
+        );
   networkOptions[index].focus();
 }
 networkSwitcher.onclick = () =>
@@ -391,7 +391,7 @@ networkOptions.forEach(
     (b.onclick = () => {
       closeNetworkMenu(true);
       selectNetworkMode(b.dataset.mode);
-    }),
+    })
 );
 networkMenu.addEventListener("keydown", (e) => {
   const current = networkOptions.indexOf(document.activeElement);
@@ -409,12 +409,12 @@ networkMenu.addEventListener("keydown", (e) => {
     e.key === "ArrowDown"
       ? (current + 1) % networkOptions.length
       : e.key === "ArrowUp"
-        ? (current + networkOptions.length - 1) % networkOptions.length
-        : e.key === "Home"
-          ? 0
-          : e.key === "End"
-            ? networkOptions.length - 1
-            : -1;
+      ? (current + networkOptions.length - 1) % networkOptions.length
+      : e.key === "Home"
+      ? 0
+      : e.key === "End"
+      ? networkOptions.length - 1
+      : -1;
   if (index >= 0) {
     e.preventDefault();
     networkOptions[index].focus();
@@ -440,7 +440,7 @@ document.querySelectorAll("[data-entry]").forEach(
         .querySelectorAll("[data-entry]")
         .forEach((x) => x.classList.toggle("selected", x === b));
       updatePrize();
-    }),
+    })
 );
 function updatePrize() {
   $("prizeValue").textContent =
@@ -451,7 +451,7 @@ function updatePrize() {
     fmt = (n) => n.toLocaleString();
   $("pointsFee").textContent =
     ((sessionState.size * sessionState.entry * MATCH_FEE_BPS) / 10000).toFixed(
-      2,
+      2
     ) +
     " " +
     paymentNetwork(sessionState.mode).currency +
@@ -513,19 +513,19 @@ function render() {
       ? "Waiting for deposits"
       : "Waiting for players"
     : isPlaying
-      ? (sessionState.local
-          ? "Practice match"
-          : sessionState.room?.payment
-            ? "Ranked paid match"
-            : "Online match") +
-        " · " +
-        sessionState.game.size +
-        " players"
-      : finished
-        ? "Match completed"
-        : phase === "cancelled"
-          ? "Room closed"
-          : "Practice or find a match";
+    ? (sessionState.local
+        ? "Practice match"
+        : sessionState.room?.payment
+        ? "Ranked paid match"
+        : "Online match") +
+      " · " +
+      sessionState.game.size +
+      " players"
+    : finished
+    ? "Match completed"
+    : phase === "cancelled"
+    ? "Room closed"
+    : "Practice or find a match";
   $("statusLabel").replaceChildren(
     el(
       "span",
@@ -533,8 +533,8 @@ function render() {
         (waiting && sessionState.room?.payment
           ? " pending"
           : isPlaying || waiting
-            ? " active"
-            : ""),
+          ? " active"
+          : "")
     ),
     document.createTextNode(
       waiting
@@ -542,13 +542,13 @@ function render() {
           ? "Funding required"
           : players.length + " / " + sessionState.game.size + " players joined"
         : isPlaying
-          ? "Match in progress"
-          : finished
-            ? "Match finished"
-            : phase === "cancelled"
-              ? "Room expired"
-              : "Not in a match",
-    ),
+        ? "Match in progress"
+        : finished
+        ? "Match finished"
+        : phase === "cancelled"
+        ? "Room expired"
+        : "Not in a match"
+    )
   );
   $("players").replaceChildren();
   colors.forEach((c, i) => {
@@ -562,8 +562,8 @@ function render() {
     const label = p
       ? p.name + (you ? " (you)" : "")
       : i === 0 && !sessionState.game
-        ? "You"
-        : "Waiting";
+      ? "You"
+      : "Waiting";
     meta.append(
       el("strong", "", label),
       el(
@@ -572,19 +572,19 @@ function render() {
         p?.forfeit
           ? "Left match"
           : waiting && sessionState.room?.payment
-            ? p
-              ? p.funded
-                ? "Deposit confirmed"
-                : "Deposit pending"
-              : "Seat open"
-            : p?.bot
-              ? "AI opponent"
-              : active
-                ? "Current turn"
-                : p
-                  ? "Ready"
-                  : LABELS[c] + " player",
-      ),
+          ? p
+            ? p.funded
+              ? "Deposit confirmed"
+              : "Deposit pending"
+            : "Seat open"
+          : p?.bot
+          ? "AI opponent"
+          : active
+          ? "Current turn"
+          : p
+          ? "Ready"
+          : LABELS[c] + " player"
+      )
     );
     row.append(
       avatar,
@@ -598,12 +598,12 @@ function render() {
           ? p?.funded
             ? "✓"
             : p
-              ? "···"
-              : "—"
+            ? "···"
+            : "—"
           : p
-            ? p.pawns.filter((v) => v === 56).length + "/4"
-            : "—",
-      ),
+          ? p.pawns.filter((v) => v === 56).length + "/4"
+          : "—"
+      )
     );
     $("players").append(row);
   });
@@ -617,36 +617,36 @@ function render() {
   $("rollBtn").textContent = sessionState.busy
     ? "Please wait…"
     : waiting && sessionState.room?.payment
-      ? "Locked until funded"
-      : kickoffActive
-        ? "Get ready…"
-        : mine && sessionState.game?.stage === "move"
-          ? "Select a pawn"
-          : "Roll dice";
+    ? "Locked until funded"
+    : kickoffActive
+    ? "Get ready…"
+    : mine && sessionState.game?.stage === "move"
+    ? "Select a pawn"
+    : "Roll dice";
   $("diceTitle").textContent = finished
     ? "Game over"
     : kickoffActive
-      ? "Match starting"
-      : isPlaying
-        ? mine
-          ? "Your dice"
-          : p.name + "’s dice"
-        : "Your dice";
+    ? "Match starting"
+    : isPlaying
+    ? mine
+      ? "Your dice"
+      : p.name + "’s dice"
+    : "Your dice";
   $("diceHint").textContent = kickoffActive
     ? "Get ready to roll"
     : isPlaying
-      ? mine
-        ? sessionState.game.stage === "move"
-          ? "Select a highlighted pawn"
-          : "Roll when ready"
-        : "Waiting for opponent"
-      : waiting
-        ? sessionState.room?.payment
-          ? "All deposits must be confirmed"
-          : "Match starts automatically"
-        : finished
-          ? "Play another match"
-          : "Start a match to roll";
+    ? mine
+      ? sessionState.game.stage === "move"
+        ? "Select a highlighted pawn"
+        : "Roll when ready"
+      : "Waiting for opponent"
+    : waiting
+    ? sessionState.room?.payment
+      ? "All deposits must be confirmed"
+      : "Match starts automatically"
+    : finished
+    ? "Play another match"
+    : "Start a match to roll";
   $("timer").hidden = !isPlaying || sessionState.local;
   $("quitGame").hidden = !isPlaying;
   $("quitGame").textContent = sessionState.local
@@ -657,7 +657,7 @@ function render() {
   banner.classList.toggle("is-finished", finished);
   banner.classList.toggle(
     "is-winner",
-    finished && players[myIndex()]?.color === sessionState.game.winner,
+    finished && players[myIndex()]?.color === sessionState.game.winner
   );
   const b = banner.querySelector("b"),
     small = banner.querySelector("small");
@@ -701,7 +701,7 @@ function render() {
   const selectedMode = modeState(
       sessionState.mode,
       paymentEnabled(),
-      paymentEnabled("mainnet"),
+      paymentEnabled("mainnet")
     ),
     entryLocked = sessionState.busy || isActive() || !selectedMode.available;
   $("findMatch").disabled = entryLocked;
@@ -710,12 +710,12 @@ function render() {
       ? "Waiting for deposits…"
       : "Waiting for players…"
     : sessionState.mode === "free"
-      ? "Find free match"
-      : selectedMode.available
-        ? sessionState.wallet
-          ? "Find " + selectedMode.label + " match"
-          : "Connect wallet to play"
-        : selectedMode.label + " activation pending";
+    ? "Find free match"
+    : selectedMode.available
+    ? sessionState.wallet
+      ? "Find " + selectedMode.label + " match"
+      : "Connect wallet to play"
+    : selectedMode.label + " activation pending";
   $("practice").hidden = !selectedMode.practice;
   $("practice").disabled =
     sessionState.busy || isActive() || !selectedMode.practice;
@@ -731,6 +731,7 @@ function render() {
   $("leaveRoom").disabled = sessionState.busy;
   $("leaveRoom").textContent = "Leave room";
   renderPayment();
+  renderSwapButton();
   if (finished && !sessionState.recorded) {
     sessionState.recorded = true;
     const won = players[myIndex()]?.color === sessionState.game.winner,
@@ -747,8 +748,8 @@ function render() {
       mode: practiceMatch
         ? "Practice"
         : rankedMatch
-          ? paymentNetwork(sessionState.mode).network + " ranked"
-          : "Free Play",
+        ? paymentNetwork(sessionState.mode).network + " ranked"
+        : "Free Play",
       size: sessionState.game.size,
       date: new Date().toLocaleDateString(),
     });
@@ -759,7 +760,7 @@ function render() {
       if (!sessionState.local) stopPoll();
     }
     afterMotion(() =>
-      showResult(won, practiceMatch, winner, false, rankedMatch, earned),
+      showResult(won, practiceMatch, winner, false, rankedMatch, earned)
     );
     if (currentPage === "leaderboard") loadLeaderboard();
   }
@@ -781,7 +782,7 @@ function showResult(
   winner,
   forfeited = false,
   rankedMatch = false,
-  earned = 0,
+  earned = 0
 ) {
   const dialog = $("resultDialog");
   if ($("settlementDialog").open) return;
@@ -791,31 +792,31 @@ function showResult(
   $("resultTitle").textContent = won
     ? "Victory!"
     : forfeited
-      ? "Match forfeited"
-      : "Better luck next time";
+    ? "Match forfeited"
+    : "Better luck next time";
   $("resultText").textContent = won
     ? "You won the match. Well played!"
     : forfeited
-      ? "You left the match. Join another when you’re ready."
-      : winner + " won this match. Your next comeback starts here.";
+    ? "You left the match. Join another when you’re ready."
+    : winner + " won this match. Your next comeback starts here.";
   $("resultPoints").textContent = rankedMatch
     ? "+" + earned.toLocaleString() + " leaderboard points"
     : practiceMatch
-      ? "Practice match · unranked"
-      : "Free match · unranked";
+    ? "Practice match · unranked"
+    : "Free match · unranked";
   $("resultLeaderboard").hidden = !rankedMatch;
   $("resultSettlement").hidden =
     !sessionState.room?.payment || sessionState.game?.phase !== "finished";
   $("resultContinue").textContent = isSettledMatch(
     sessionState.room,
-    sessionState.game,
+    sessionState.game
   )
     ? "Return to lobby"
     : "Continue";
   $("resultContinue").classList.toggle("primary", $("resultSettlement").hidden);
   $("resultContinue").classList.toggle(
     "outline",
-    !$("resultSettlement").hidden,
+    !$("resultSettlement").hidden
   );
   const confetti = $("confetti");
   confetti.replaceChildren();
@@ -826,11 +827,11 @@ function showResult(
       bit.style.setProperty("--delay", (i % 7) * 55 + "ms");
       bit.style.setProperty(
         "--spin",
-        (i % 2 ? 1 : -1) * (240 + i * 13) + "deg",
+        (i % 2 ? 1 : -1) * (240 + i * 13) + "deg"
       );
       bit.style.setProperty(
         "--c",
-        ["#0052ff", "#75a4ff", "#ffca45", "#12b77c"][i % 4],
+        ["#0052ff", "#75a4ff", "#ffca45", "#12b77c"][i % 4]
       );
       confetti.append(bit);
     }
@@ -920,10 +921,10 @@ function practice() {
         i === 0 ? key : "bot" + i,
         i === 0 ? nickname() : "AI " + LABELS[c],
         c,
-        i !== 0,
-      ),
+        i !== 0
+      )
     ),
-    sessionState.size,
+    sessionState.size
   );
   addLog(sessionState.game, "Practice started. Your turn first.");
   startKickoff();
@@ -939,26 +940,20 @@ function scheduleBot() {
     sessionState.game?.phase === "playing" &&
     activePlayer(sessionState.game).bot
   ) {
-    sessionState.botTimer = setTimeout(
-      () => {
-        try {
-          if (sessionState.game.stage === "roll") {
-            roll(sessionState.game);
-            render();
-          } else {
-            autoMove(sessionState.game);
-            render();
-          }
-          scheduleBot();
-        } catch (e) {
-          toast(e.message, "error");
+    sessionState.botTimer = setTimeout(() => {
+      try {
+        if (sessionState.game.stage === "roll") {
+          roll(sessionState.game);
+          render();
+        } else {
+          autoMove(sessionState.game);
+          render();
         }
-      },
-      Math.max(
-        sessionState.game.stage === "roll" ? 650 : 480,
-        motionRemaining() + 75,
-      ),
-    );
+        scheduleBot();
+      } catch (e) {
+        toast(e.message, "error");
+      }
+    }, Math.max(sessionState.game.stage === "roll" ? 650 : 480, motionRemaining() + 75));
   }
 }
 async function request(path, body) {
@@ -1011,7 +1006,7 @@ function assign(data, restoring = false) {
         " of " +
         sessionState.game.size +
         " deposits confirmed. Board remains locked.",
-      "success",
+      "success"
     );
   if (
     !restoring &&
@@ -1022,7 +1017,7 @@ function assign(data, restoring = false) {
     toast(
       sessionState.room.payment.closedReason ||
         "Funding window closed. Match did not start. Check the refund options.",
-      "warning",
+      "warning"
     );
   render();
 }
@@ -1051,7 +1046,7 @@ async function syncRoom() {
       pollWarned = true;
       toast(
         "Deposit verification temporarily unavailable. The board stays locked.",
-        "warning",
+        "warning"
       );
     }
   }
@@ -1066,8 +1061,8 @@ async function syncRoom() {
         sessionState.game.phase === "cancelled"
         ? 4500
         : sessionState.game.phase === "finished"
-          ? 3500
-          : 2500,
+        ? 3500
+        : 2500
     );
 }
 async function enter(priv = false, code = null) {
@@ -1075,7 +1070,7 @@ async function enter(priv = false, code = null) {
   const selectedMode = modeState(
     sessionState.mode,
     paymentEnabled(),
-    paymentEnabled("mainnet"),
+    paymentEnabled("mainnet")
   );
   if (!selectedMode?.available || !selectedMode.route) {
     toast(selectedMode?.blocked || "Choose an available game mode.", "warning");
@@ -1108,7 +1103,7 @@ async function enter(priv = false, code = null) {
         data.payment
           ? "Seat reserved. Deposit required before play."
           : "Joined room. Waiting for players.",
-        "info",
+        "info"
       );
     if (data.payment && innerWidth <= 650)
       $("board").scrollIntoView({
@@ -1128,7 +1123,7 @@ $("joinRoom").onclick = () => {
   const selectedMode = modeState(
     sessionState.mode,
     paymentEnabled(),
-    paymentEnabled("mainnet"),
+    paymentEnabled("mainnet")
   );
   if (sessionState.busy || isActive() || !selectedMode?.available) return;
   const c = el("div");
@@ -1136,8 +1131,8 @@ $("joinRoom").onclick = () => {
     el(
       "p",
       "",
-      "Enter the " + selectedMode.label + " room code shared by your friend.",
-    ),
+      "Enter the " + selectedMode.label + " room code shared by your friend."
+    )
   );
   const inp = el("input", "input");
   inp.placeholder = "Room code";
@@ -1184,7 +1179,7 @@ async function leave(confirmed = false) {
   if (unpaid && !sessionState.room.payment.canLeave) {
     toast(
       "Your entry is already deposited. You can reclaim it if the room expires.",
-      "warning",
+      "warning"
     );
     return;
   }
@@ -1202,7 +1197,7 @@ async function leave(confirmed = false) {
           $("modal").close();
           leave(true);
         },
-      },
+      }
     );
     return;
   }
@@ -1222,7 +1217,7 @@ async function leave(confirmed = false) {
           result.retired
             ? "Room closed. You can create a new room now."
             : "Left without depositing. You can create a new room now.",
-          "success",
+          "success"
         );
       else if (wasPlaying) showResult(false, false, "", true);
     } else {
@@ -1230,7 +1225,7 @@ async function leave(confirmed = false) {
       toast(
         sessionState.room?.payment && wasPlaying
           ? "Forfeit recorded. Your entry remains in the pot."
-          : "Room changed. Try leaving again.",
+          : "Room changed. Try leaving again."
       );
     }
   } catch (e) {
@@ -1252,15 +1247,15 @@ $("quitGame").onclick = () =>
     sessionState.local
       ? "The current practice match will end."
       : sessionState.room?.payment
-        ? "Leaving an active paid match forfeits your place. The deposit remains in the prize pool."
-        : "Leaving an active match forfeits your place.",
+      ? "Leaving an active paid match forfeits your place. The deposit remains in the prize pool."
+      : "Leaving an active match forfeits your place.",
     {
       label: sessionState.local ? "End practice" : "Leave match",
       fn: () => {
         $("modal").close();
         leave();
       },
-    },
+    }
   );
 async function takeAction(action, pawn) {
   if (sessionState.busy || motionActive() || !ownTurn()) return;
@@ -1293,7 +1288,7 @@ setInterval(() => {
   if (sessionState.game?.phase === "playing" && !sessionState.local) {
     const seconds = Math.max(
       0,
-      Math.ceil((sessionState.game.deadline - Date.now()) / 1000),
+      Math.ceil((sessionState.game.deadline - Date.now()) / 1000)
     );
     $("timerValue").textContent = seconds + "s";
     $("timer").classList.toggle("timer-urgent", seconds <= 8);
@@ -1301,11 +1296,22 @@ setInterval(() => {
 }, 250);
 initWalletUI();
 initPaymentUI();
+initSwapUI({
+  openWalletModal,
+  requestModeNetwork,
+  render,
+  toast,
+  blocked: () =>
+    isActive(true) ||
+    sessionState.busy ||
+    sessionState.mainnetConnectionBusy ||
+    connecting,
+});
 updatePrize();
 render();
 routePage(
   location.pathname.startsWith("/leaderboard") ? "leaderboard" : "play",
-  false,
+  false
 );
 loadPaymentConfig();
 const last = stored("ludo-room", null);
@@ -1325,8 +1331,8 @@ if (last) {
             .forEach((b) =>
               b.classList.toggle(
                 "selected",
-                b.dataset.mode === sessionState.mode,
-              ),
+                b.dataset.mode === sessionState.mode
+              )
             );
           $("paidPreview").hidden = false;
           document
@@ -1334,16 +1340,16 @@ if (last) {
             .forEach((b) =>
               b.classList.toggle(
                 "selected",
-                Number(b.dataset.entry) === sessionState.entry,
-              ),
+                Number(b.dataset.entry) === sessionState.entry
+              )
             );
           document
             .querySelectorAll("[data-size]")
             .forEach((b) =>
               b.classList.toggle(
                 "selected",
-                Number(b.dataset.size) === sessionState.size,
-              ),
+                Number(b.dataset.size) === sessionState.size
+              )
             );
           updatePrize();
         }

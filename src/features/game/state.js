@@ -24,6 +24,7 @@ export const sessionState = {
   paymentConfig: null,
   mainnetPaymentConfig: null,
   paymentBusy: false,
+  swapBusy: false,
   paymentStep: "",
   fundingCheckBusy: false,
 };

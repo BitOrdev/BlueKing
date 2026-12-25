@@ -226,3 +226,12 @@
     left: 0;
   }
 }
+
+/* Swap fits beside the mode control and wallet on narrow displays. */
+@media (max-width: 540px) {
+  .wallet-area { width:100%; justify-content:space-between; flex-wrap:wrap; }
+  .wallet-area .network-switch { flex:1; min-width:0; }
+  .wallet-area .network-switch-trigger { width:100%; min-width:0; }
+  .wallet-area .wallet { padding-inline:9px; font-size:13px; white-space:nowrap; }
+  .wallet-area .network-menu { right:auto; left:0; }
+}

@@ -33,12 +33,12 @@ function legacyWallets() {
       const name = p.isCoinbaseWallet
         ? "Coinbase Wallet"
         : p.isMetaMask
-          ? "MetaMask"
-          : p.isBraveWallet
-            ? "Brave Wallet"
-            : p.isRabby
-              ? "Rabby Wallet"
-              : "Browser wallet";
+        ? "MetaMask"
+        : p.isBraveWallet
+        ? "Brave Wallet"
+        : p.isRabby
+        ? "Rabby Wallet"
+        : "Browser wallet";
       wallets.push({ provider: p, info: { name } });
     }
 }
@@ -89,6 +89,7 @@ function showWallet() {
     ? "Wallet connected"
     : "Connect wallet";
   if (currentPage === "leaderboard") loadLeaderboard();
+  document.dispatchEvent(new Event("blueking:wallet-change"));
 }
 function drawWalletList() {
   const list = $("walletOptions");
@@ -103,8 +104,8 @@ function drawWalletList() {
       el(
         "p",
         "",
-        "Open this page in an Ethereum wallet browser or install a browser wallet.",
-      ),
+        "Open this page in an Ethereum wallet browser or install a browser wallet."
+      )
     );
     const scan = el("button", "btn outline wide", "Scan for wallets");
     scan.onclick = () => {
@@ -121,12 +122,12 @@ function drawWalletList() {
       const meta = el("span", "wallet-option-meta");
       meta.append(
         el("strong", "", w.info?.name || "Browser wallet"),
-        el("small", "", "Detected on this device"),
+        el("small", "", "Detected on this device")
       );
       option.append(
         walletIcon(w.info),
         meta,
-        el("span", "wallet-option-action", "Connect"),
+        el("span", "wallet-option-action", "Connect")
       );
       option.onclick = () => connect(w);
       list.append(option);
@@ -140,7 +141,7 @@ function openWalletModal() {
     const meta = el("div", "wallet-profile-meta");
     meta.append(
       el("strong", "", walletInfo?.name || "Connected wallet"),
-      el("code", "", sessionState.wallet),
+      el("code", "", sessionState.wallet)
     );
     profile.append(walletIcon(walletInfo), meta);
     c.append(profile);
@@ -161,8 +162,8 @@ function openWalletModal() {
         "Testnet uses Base Sepolia and test USDC. Free Play never requires a transfer. " +
           (paymentEnabled("mainnet")
             ? "Mainnet uses real USDC."
-            : "Mainnet escrow verification and activation are pending."),
-      ),
+            : "Mainnet escrow verification and activation are pending.")
+      )
     );
     modal("Your wallet", c, {
       label: "Disconnect",
@@ -190,8 +191,8 @@ function openWalletModal() {
         ? "Choose a wallet to connect to " +
             networkForMode(sessionState.mode).chainName +
             ". You may be asked to switch or add the network."
-        : "Choose a wallet detected on your device.",
-    ),
+        : "Choose a wallet detected on your device."
+    )
   );
   const options = el("div", "wallet-options");
   options.id = "walletOptions";
@@ -201,8 +202,8 @@ function openWalletModal() {
     el(
       "span",
       "",
-      "Connecting and switching networks do not move funds. Deposits require a separate wallet confirmation.",
-    ),
+      "Connecting and switching networks do not move funds. Deposits require a separate wallet confirmation."
+    )
   );
   c.append(intro, options, hint);
   modal("Connect wallet", c);
@@ -245,11 +246,12 @@ async function connect(w) {
     sessionState.provider.on?.("chainChanged", (chain) => {
       if (sessionState.provider !== connectedProvider) return;
       sessionState.walletChain = canonicalChainId(chain);
+      document.dispatchEvent(new Event("blueking:wallet-change"));
       render();
     });
     try {
       sessionState.walletChain = canonicalChainId(
-        await connectedProvider.request({ method: "eth_chainId" }),
+        await connectedProvider.request({ method: "eth_chainId" })
       );
     } catch {
       sessionState.walletChain = null;
@@ -270,7 +272,7 @@ async function connect(w) {
 }
 export function initWalletUI() {
   window.addEventListener("eip6963:announceProvider", (e) =>
-    rememberWallet(e.detail),
+    rememberWallet(e.detail)
   );
   window.dispatchEvent(new Event("eip6963:requestProvider"));
   $("walletBtn").onclick = openWalletModal;

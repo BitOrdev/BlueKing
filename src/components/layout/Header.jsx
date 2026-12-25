@@ -27,6 +27,26 @@ export default function Header() {
       </nav>
       <div className="wallet-area">
         <NetworkMenu />
+        <button
+          type="button"
+          className="btn swap-btn"
+          id="swapBtn"
+          aria-haspopup="dialog"
+          aria-controls="swapDialog"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 7h15m-4-4 4 4-4 4M20 17H5m4-4-4 4 4 4" />
+          </svg>
+          Swap
+        </button>
         <WalletButton />
       </div>
     </header>
